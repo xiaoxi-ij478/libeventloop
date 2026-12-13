@@ -34,7 +34,8 @@ EventLoop::EventLoop(EventLoop &&other) :
     events_data(std::move(other.events_data))
 {
     other.last_event_handle = 0;
-    std::move(other.event_queue_pipe_fd, other.event_queue_pipe_fd + 2, event_queue_pipe_fd);
+    std::move(other.event_queue_pipe_fd, other.event_queue_pipe_fd + 2,
+              event_queue_pipe_fd);
 
     // we make sure the moved event loop can still be used
     if (pipe(other.event_queue_pipe_fd) == -1)
@@ -45,7 +46,8 @@ EventLoop &EventLoop::operator=(EventLoop &&other)
 {
     last_event_handle = std::move(other.last_event_handle);
     other.last_event_handle = 0;
-    std::move(other.event_queue_pipe_fd, other.event_queue_pipe_fd + 2, event_queue_pipe_fd);
+    std::move(other.event_queue_pipe_fd, other.event_queue_pipe_fd + 2,
+              event_queue_pipe_fd);
 
     if (pipe(other.event_queue_pipe_fd) == -1)
         throw std::system_error(std::error_code(errno, std::generic_category()));
@@ -156,8 +158,10 @@ void EventLoop::remove_fd_listener(int fd)
     manual_fds.erase(fd);
 }
 
-void EventLoop::trigger_event(unsigned eventid,
-                              const std::shared_ptr<EventData> &data)
+void EventLoop::trigger_event(
+    unsigned eventid,
+    const std::shared_ptr<EventData> &data
+)
 {
     if (write(event_queue_pipe_fd[1], &eventid, sizeof(eventid)) == -1)
         throw std::system_error(std::error_code(errno, std::generic_category()));
